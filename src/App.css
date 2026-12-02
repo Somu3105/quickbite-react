@@ -12,12 +12,12 @@
 body { margin: 0; min-width: 320px; min-height: 100vh; }
 button { font: inherit; cursor: pointer; }
 .app-shell { min-height: 100vh; display: grid; place-items: center; padding: 28px; }
-.splash-screen {
+.splash-screen, .login-screen {
   width: min(100%, 390px); height: min(820px, calc(100vh - 56px)); min-height: 620px;
   position: relative; overflow: hidden; border-radius: 42px; background: #fff;
   box-shadow: 0 24px 80px rgba(82, 43, 20, .16); isolation: isolate;
 }
-.splash-status { position: absolute; z-index: 5; top: 18px; left: 28px; right: 28px; display: flex; justify-content: space-between; font-size: 12px; font-weight: 800; color: #101828; }
+.splash-status, .login-status { position: absolute; z-index: 5; top: 18px; left: 28px; right: 28px; display: flex; justify-content: space-between; font-size: 12px; font-weight: 800; color: #101828; }
 .splash-center { position: absolute; z-index: 3; top: 34%; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; transform: translateY(-20%); }
 .brand { display: flex; align-items: center; gap: 9px; font-family: Outfit, sans-serif; font-size: 43px; font-weight: 800; letter-spacing: -2px; color: #172033; }
 .brand > span:last-child > span { color: #ea580c; }
@@ -29,12 +29,44 @@ button { font: inherit; cursor: pointer; }
 .splash-continue { position: absolute; z-index: 4; right: 26px; bottom: 45px; width: 52px; height: 52px; border: 0; border-radius: 50%; background: #fff; color: #ea580c; box-shadow: 0 8px 28px rgba(100, 40, 0, .2); display: grid; place-items: center; transition: transform .2s ease; }
 .splash-continue:hover { transform: translateX(3px); }
 .splash-tagline { position: absolute; z-index: 4; bottom: 22px; left: 25px; display: flex; align-items: center; gap: 7px; color: white; font-size: 11px; font-weight: 700; }
+.login-screen { background: linear-gradient(180deg, #fff 0%, #fff 72%, #fff8f1 100%); }
+.login-back { position: absolute; top: 52px; left: 20px; z-index: 4; width: 38px; height: 38px; display: grid; place-items: center; border: 1px solid #eef0f2; border-radius: 50%; background: white; color: #334155; }
+.login-content { position: relative; z-index: 3; display: flex; flex-direction: column; align-items: center; padding: 112px 25px 0; }
+.brand-compact { font-size: 31px; letter-spacing: -1.2px; gap: 6px; }
+.login-content h1 { margin: 24px 0 5px; font-family: Outfit, sans-serif; font-size: 22px; font-weight: 700; color: #111827; }
+.login-subtitle { margin: 0 0 22px; font-size: 12px; color: #64748b; }
+.phone-field { width: 100%; height: 52px; display: flex; align-items: center; gap: 10px; padding: 0 13px; border: 1px solid #e2e8f0; border-radius: 12px; box-shadow: 0 2px 7px rgba(15,23,42,.04); }
+.india-flag { font-size: 18px; }
+.country-code { font-size: 14px; font-weight: 700; color: #1e293b; }
+.field-divider { width: 1px; height: 23px; background: #e2e8f0; }
+.phone-field input { width: 100%; min-width: 0; border: 0; outline: 0; color: #1e293b; font-size: 15px; font-weight: 600; background: transparent; }
+.login-primary { width: 100%; min-height: 48px; margin-top: 18px; border: 0; border-radius: 12px; color: white; font-size: 14px; font-weight: 700; background: linear-gradient(100deg, #f97316, #e64b05); box-shadow: 0 7px 15px rgba(234,88,12,.17); }
+.login-or { width: 100%; display: flex; align-items: center; gap: 12px; margin: 20px 0 16px; color: #64748b; font-size: 12px; }
+.login-or span { height: 1px; flex: 1; background: #e2e8f0; }
+.google-login { width: 100%; min-height: 46px; display: flex; align-items: center; justify-content: center; gap: 10px; border: 1px solid #e2e8f0; border-radius: 12px; background: #fff; color: #334155; font-size: 13px; font-weight: 600; }
+.google-g { font-family: Arial, sans-serif; font-size: 20px; font-weight: 800; color: #4285f4; }
+.login-error, .login-notice { width: 100%; margin: 10px 0 0; font-size: 11px; text-align: center; }
+.login-error { color: #dc2626; }
+.login-notice { color: #059669; }
+.otp-panel { width: 100%; }
+.otp-heading { display: flex; align-items: center; justify-content: center; gap: 7px; margin: 20px 0 5px; color: #059669; font-size: 13px; font-weight: 700; }
+.otp-panel > p { text-align: center; color: #64748b; font-size: 11px; }
+.otp-input { display: block; width: 100%; height: 52px; margin-top: 14px; border: 1px solid #e2e8f0; border-radius: 12px; outline-color: #ea580c; text-align: center; letter-spacing: 10px; font-size: 19px; font-weight: 700; }
+.resend-button { display: block; margin: 10px auto; border: 0; background: transparent; color: #ea580c; font-size: 12px; font-weight: 700; }
+.login-city { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; height: 170px; overflow: hidden; background: linear-gradient(180deg, rgba(255,248,241,0), #fff0df); }
+.city-skyline { position: absolute; bottom: 0; left: 0; right: 0; height: 76px; display: flex; align-items: end; justify-content: space-around; opacity: .38; }
+.city-skyline i { display: block; width: 42px; height: 56px; background: #fed7aa; border-radius: 7px 7px 0 0; }
+.city-skyline i:nth-child(2) { height: 88px; width: 35px; }
+.city-skyline i:nth-child(3) { height: 66px; }
+.city-skyline i:nth-child(4) { height: 98px; width: 32px; }
+.city-skyline i:nth-child(5) { height: 49px; }
+.delivery-scooter { position: absolute; z-index: 2; bottom: 16px; left: 23%; font-size: 65px; filter: drop-shadow(0 5px 3px rgba(120,60,20,.12)); }
+.city-pin { position: absolute; z-index: 2; right: 19%; bottom: 82px; color: #ea580c; font-size: 35px; text-shadow: 0 0 0 #ea580c; }
 .placeholder-screen { width: min(100%, 390px); min-height: 680px; background: white; border-radius: 32px; box-shadow: 0 24px 80px rgba(82,43,20,.14); display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 32px; text-align: center; }
-.brand-compact { font-size: 28px; letter-spacing: -1px; }
 .placeholder-screen h1 { font-family: Outfit, sans-serif; margin: 28px 0 4px; }
 .placeholder-screen p { color: #64748b; }
 .primary-button { margin-top: 24px; padding: 14px 24px; border: 0; border-radius: 13px; background: #ea580c; color: white; font-weight: 700; }
 @media (max-width: 520px) {
   .app-shell { padding: 0; background: white; }
-  .splash-screen { width: 100%; height: 100dvh; min-height: 600px; border-radius: 0; box-shadow: none; }
+  .splash-screen, .login-screen { width: 100%; height: 100dvh; min-height: 600px; border-radius: 0; box-shadow: none; }
 }
