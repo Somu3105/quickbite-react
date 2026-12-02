@@ -191,15 +191,46 @@ function RestaurantMenuScreen({restaurant,onBack,onViewCart}) {
  </main>
 }
 
+
+function CartCheckoutScreen({restaurant,cartData,onBack,onContinue}) {
+ const [quantities,setQuantities]=useState(cartData?.quantities||{})
+ const [address,setAddress]=useState('Home · Kotturpuram, Chennai')
+ const [instructions,setInstructions]=useState('')
+ const subtotal=menuItems.reduce((sum,item)=>sum+item.price*(quantities[item.id]||0),0)
+ const delivery=40, platform=5, taxes=Math.round(subtotal*.05), grandTotal=subtotal+delivery+platform+taxes
+ const count=Object.values(quantities).reduce((sum,n)=>sum+n,0)
+ const changeQty=(id,delta)=>setQuantities(current=>({...current,[id]:Math.max(0,(current[id]||0)+delta)}))
+ return <main className="checkout-screen">
+  <header className="checkout-header"><button onClick={onBack}><ArrowLeft size={20}/></button><div><h1>Your Cart</h1><p>Review your items before checkout</p></div><span className="checkout-step">1 of 2</span></header>
+  <div className="checkout-layout">
+   <section className="checkout-main">
+    <div className="checkout-restaurant"><div className="checkout-restaurant-icon">🍽️</div><div><b>{restaurant?.name||'Aasife Biryani'}</b><small>Delivering in {restaurant?.time||'30–35 min'}</small></div><span>✓ Verified</span></div>
+    <div className="checkout-card"><div className="checkout-card-title"><h2>Order items</h2><button onClick={onBack}>＋ Add more</button></div>
+     {menuItems.filter(item=>(quantities[item.id]||0)>0).map(item=><div className="checkout-item" key={item.id}><img src={item.image} alt={item.name}/><div className="checkout-item-info"><b>{item.name}</b><small>₹{item.price} each</small></div><div className="quantity-control"><button onClick={()=>changeQty(item.id,-1)}>−</button><b>{quantities[item.id]}</b><button onClick={()=>changeQty(item.id,1)}>＋</button></div><strong>₹{item.price*quantities[item.id]}</strong></div>)}
+     {count===0&&<p className="checkout-empty">Your cart is empty. Go back and add something delicious.</p>}
+    </div>
+    <div className="checkout-card"><div className="checkout-card-title"><h2>Delivery address</h2><button onClick={()=>setAddress(address.startsWith('Home')?'Work · Adyar, Chennai':'Home · Kotturpuram, Chennai')}>Change</button></div>
+     <div className="address-option"><MapPin size={20}/><div><b>{address.split(' · ')[0]}</b><p>{address.split(' · ')[1]} · Chennai, Tamil Nadu</p></div><span>✓</span></div>
+     <input className="delivery-instructions" value={instructions} onChange={e=>setInstructions(e.target.value)} placeholder="Add delivery instructions (optional)"/>
+    </div>
+    <div className="checkout-card"><div className="checkout-card-title"><h2>Payment method</h2></div><div className="payment-preview"><Wallet size={20}/><div><b>Choose payment at next step</b><small>UPI, cards, net banking and cash</small></div><span>›</span></div></div>
+   </section>
+   <aside className="checkout-summary"><h2>Bill details</h2><div><span>Item total ({count} items)</span><b>₹{subtotal}</b></div><div><span>Delivery fee</span><b>₹{delivery}</b></div><div><span>Platform fee</span><b>₹{platform}</b></div><div><span>Taxes (5%)</span><b>₹{taxes}</b></div><div className="checkout-discount"><span>Restaurant offer</span><b>−₹0</b></div><div className="checkout-grand"><span>To pay</span><b>₹{grandTotal}</b></div><p>Inclusive of all applicable charges</p><button disabled={count===0} onClick={()=>onContinue({quantities,subtotal,delivery,platform,taxes,grandTotal,count,address,instructions})}>Proceed to Payment <ArrowRight size={18}/></button></aside>
+  </div>
+ </main>
+}
+
 export default function App() {
   const [screen, setScreen] = useState('splash')
   const [selectedRestaurant, setSelectedRestaurant] = useState(restaurants[0])
+  const [cartData, setCartData] = useState(null)
   useEffect(() => { document.title = 'QuickBite — Food Delivered Fast' }, [])
   return <div className="app-shell">
     {screen === 'splash' && <SplashScreen onContinue={() => setScreen('login')} />}
     {screen === 'login' && <LoginScreen onBack={() => setScreen('splash')} onLogin={() => setScreen('home')} />}
     {screen === 'home' && <HomeScreen onLogout={() => setScreen('login')} onSelectRestaurant={r => { setSelectedRestaurant(r); setScreen('menu') }} />}
-    {screen === 'menu' && <RestaurantMenuScreen restaurant={selectedRestaurant} onBack={() => setScreen('home')} onViewCart={() => setScreen('cart')} />}
-    {screen === 'cart' && <main className='simple-cart'><button onClick={() => setScreen('menu')}>Back to menu</button><h1>Your Cart</h1><p>Cart preview coming next.</p></main>}
+    {screen === 'menu' && <RestaurantMenuScreen restaurant={selectedRestaurant} onBack={() => setScreen('home')} onViewCart={data => { setCartData(data); setScreen('cart') }} />}
+    {screen === 'cart' && <CartCheckoutScreen restaurant={selectedRestaurant} cartData={cartData} onBack={() => setScreen('menu')} onContinue={data => { setCartData(data); setScreen('payment') }} />}
+    {screen === 'payment' && <main className='simple-cart'><button onClick={() => setScreen('cart')}>Back to checkout</button><h1>Payment</h1><p>Screen 6 will be implemented next.</p></main>}
   </div>
 }
