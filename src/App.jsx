@@ -84,7 +84,7 @@ const restaurants = [
   { id: 3, name: 'Pizza Corner', cuisine: 'Pizza · Italian', rating: '4.4', reviews: '2.8K+', time: '30–35 min', distance: '2.1 km', price: '₹50', category: 'Snacks', image: 'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=700&auto=format&fit=crop&q=85', offer: 'Buy 1 Get 1' },
   { id: 4, name: 'China Town', cuisine: 'Chinese · Noodles', rating: '4.3', reviews: '1.9K+', time: '25–30 min', distance: '2.5 km', price: '₹40', category: 'Chinese', image: 'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=700&auto=format&fit=crop&q=85', offer: '15% OFF' },
 ]
-function HomeScreen({ onLogout }) {
+function HomeScreen({ onLogout, onSelectRestaurant }) {
   const [category, setCategory] = useState('All')
   const [search, setSearch] = useState('')
   const [favorites, setFavorites] = useState([])
@@ -131,10 +131,10 @@ function HomeScreen({ onLogout }) {
       <section className="popular-section" id="popular-restaurants">
         <div className="section-heading"><div><span className="flame">♨</span><h2>Popular Near You</h2></div><button onClick={() => setCategory('All')}>See All <ArrowRight size={17} /></button></div>
         <div className="restaurant-grid">
-          {filtered.map(restaurant => <article className="restaurant-card" key={restaurant.id}>
+          {filtered.map(restaurant => <article className="restaurant-card" key={restaurant.id} onClick={() => onSelectRestaurant(restaurant)}>
             <div className="restaurant-photo"><img src={restaurant.image} alt={restaurant.name} loading="lazy" /><span className="offer-tag">{restaurant.offer}</span></div>
             <div className="restaurant-info">
-              <div className="restaurant-title-row"><h3>{restaurant.name}</h3><button className={`favorite-button ${favorites.includes(restaurant.id) ? 'favorited' : ''}`} onClick={() => toggleFavorite(restaurant.id)} aria-label={favorites.includes(restaurant.id) ? 'Remove from favorites' : 'Add to favorites'}><Heart size={19} fill={favorites.includes(restaurant.id) ? 'currentColor' : 'none'} /></button></div>
+              <div className="restaurant-title-row"><h3>{restaurant.name}</h3><button className={`favorite-button ${favorites.includes(restaurant.id) ? 'favorited' : ''}`} onClick={e => { e.stopPropagation(); toggleFavorite(restaurant.id) }} aria-label={favorites.includes(restaurant.id) ? 'Remove from favorites' : 'Add to favorites'}><Heart size={19} fill={favorites.includes(restaurant.id) ? 'currentColor' : 'none'} /></button></div>
               <p className="restaurant-cuisine">{restaurant.cuisine}</p>
               <div className="restaurant-meta"><span className="rating">★ {restaurant.rating} <small>({restaurant.reviews})</small></span><span>{restaurant.distance}</span></div>
               <div className="restaurant-delivery"><span><Bike size={15} /> {restaurant.time}</span><span>{restaurant.price} delivery</span></div>
@@ -151,12 +151,55 @@ function HomeScreen({ onLogout }) {
   )
 }
 
+const menuItems = [
+ {id:1,name:'Chicken Biryani',description:'Aromatic basmati rice with tender chicken',price:270,tag:'Bestseller',category:'Bestsellers',image:'https://images.unsplash.com/photo-1563379091339-03246963d96a?w=360&auto=format&fit=crop&q=85'},
+ {id:2,name:'Mutton Biryani',description:'Slow-cooked mutton with fragrant spices',price:360,tag:'Popular',category:'Bestsellers',image:'https://images.unsplash.com/photo-1633945274405-b6c8069047b0?w=360&auto=format&fit=crop&q=85'},
+ {id:3,name:'Egg Biryani',description:'Classic biryani served with boiled egg',price:220,tag:'',category:'Recommended',image:'https://images.unsplash.com/photo-1567337710282-00832b415979?w=360&auto=format&fit=crop&q=85'},
+ {id:4,name:'Chicken 65',description:'Crispy, spicy chicken bites',price:190,tag:'',category:'Recommended',image:'https://images.unsplash.com/photo-1608039829572-78524f79c4c7?w=360&auto=format&fit=crop&q=85'},
+ {id:5,name:'Family Biryani Combo',description:'Chicken biryani, sides and refreshing drinks',price:699,tag:'Save ₹120',category:'Combos',image:'https://images.unsplash.com/photo-1546833999-b9f581a1996d?w=360&auto=format&fit=crop&q=85'}
+]
+function RestaurantMenuScreen({restaurant,onBack,onViewCart}) {
+ const [tab,setTab]=useState('Recommended')
+ const [quantities,setQuantities]=useState({})
+ const [liked,setLiked]=useState(false)
+ const items=menuItems.filter(item=>tab==='Recommended'?item.category==='Recommended'||item.category==='Bestsellers':item.category===tab)
+ const count=Object.values(quantities).reduce((sum,n)=>sum+n,0)
+ const total=menuItems.reduce((sum,item)=>sum+item.price*(quantities[item.id]||0),0)
+ const changeQty=(id,delta)=>setQuantities(current=>({...current,[id]:Math.max(0,(current[id]||0)+delta)}))
+ const name=restaurant?.name||'Aasife Biryani'
+ return <main className="menu-screen">
+  <section className="menu-hero"><img src={restaurant?.image||menuItems[0].image} alt={name}/><div className="menu-hero-shade"/>
+   <button className="menu-back" onClick={onBack}><ArrowLeft size={21}/></button>
+   <button className="menu-heart" onClick={()=>setLiked(v=>!v)}><Heart size={20} fill={liked?'currentColor':'none'}/></button>
+   <span className="menu-open-label">● OPEN NOW</span>
+  </section>
+  <section className="menu-details">
+   <div className="menu-name-row"><div><h1>{name}</h1><p>{restaurant?.cuisine||'Biryani · South Indian'}</p></div><span className="menu-rating">★ {restaurant?.rating||'4.6'} <small>({restaurant?.reviews||'12.4K+'})</small></span></div>
+   <div className="menu-delivery-meta"><span><Clock3 size={16}/> {restaurant?.time||'30–35 min'}</span><span><Bike size={16}/> {restaurant?.price||'₹40'} delivery</span><span><MapPin size={16}/> {restaurant?.distance||'1.2 km'}</span></div>
+   <div className="menu-offer"><b>20% OFF up to ₹100</b><small>Use code QUICKBITE · On orders above ₹199</small></div>
+  </section>
+  <section className="menu-list-section">
+   <div className="menu-list-heading"><div><h2>Our Menu</h2><p>Freshly prepared, just for you</p></div></div>
+   <div className="menu-tabs">{['Recommended','Bestsellers','Combos'].map(t=><button key={t} className={tab===t?'active':''} onClick={()=>setTab(t)}>{t}</button>)}</div>
+   <div className="menu-items">{items.map(item=><article className="menu-item" key={item.id}>
+    <img src={item.image} alt={item.name} loading="lazy"/>
+    <div className="menu-item-info">{item.tag&&<span className="item-tag">{item.tag}</span>}<h3>{item.name}</h3><b>₹{item.price}</b><p>{item.description}</p></div>
+    <div className="menu-add-area">{(quantities[item.id]||0)===0?<button className="menu-add" onClick={()=>changeQty(item.id,1)}>ADD ＋</button>:<div className="quantity-control"><button onClick={()=>changeQty(item.id,-1)}>−</button><b>{quantities[item.id]}</b><button onClick={()=>changeQty(item.id,1)}>＋</button></div>}</div>
+   </article>)}</div>
+  </section>
+  {count>0&&<div className="cart-summary"><div><b>{count} item{count>1?'s':''} added</b><small>₹{total} plus taxes</small></div><button onClick={()=>onViewCart({quantities,total,count})}>View Cart <ArrowRight size={17}/></button></div>}
+ </main>
+}
+
 export default function App() {
   const [screen, setScreen] = useState('splash')
+  const [selectedRestaurant, setSelectedRestaurant] = useState(restaurants[0])
   useEffect(() => { document.title = 'QuickBite — Food Delivered Fast' }, [])
   return <div className="app-shell">
     {screen === 'splash' && <SplashScreen onContinue={() => setScreen('login')} />}
     {screen === 'login' && <LoginScreen onBack={() => setScreen('splash')} onLogin={() => setScreen('home')} />}
-    {screen === 'home' && <HomeScreen onLogout={() => setScreen('login')} />}
+    {screen === 'home' && <HomeScreen onLogout={() => setScreen('login')} onSelectRestaurant={r => { setSelectedRestaurant(r); setScreen('menu') }} />}
+    {screen === 'menu' && <RestaurantMenuScreen restaurant={selectedRestaurant} onBack={() => setScreen('home')} onViewCart={() => setScreen('cart')} />}
+    {screen === 'cart' && <main className='simple-cart'><button onClick={() => setScreen('menu')}>Back to menu</button><h1>Your Cart</h1><p>Cart preview coming next.</p></main>}
   </div>
 }
