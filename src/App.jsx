@@ -80,7 +80,7 @@ const categories = [
 ]
 const restaurants = [
   { id: 1, name: 'Aasife Biryani', cuisine: 'Biryani · South Indian', rating: '4.6', reviews: '12.4K+', time: '30–35 min', distance: '1.2 km', price: '₹40', category: 'South Indian', image: 'https://images.unsplash.com/photo-1563379091339-03246963d96a?w=700&auto=format&fit=crop&q=85', offer: '20% OFF up to ₹100' },
-  { id: 2, name: 'Sree Ananda Bhavan', cuisine: 'South Indian · Vegetarian', rating: '4.5', reviews: '8.2K+', time: '20–25 min', distance: '1.5 km', price: '₹30', category: 'South Indian', image: 'https://images.unsplash.com/photo-1589301760014-d929f3979 problems?w=700&auto=format&fit=crop&q=85', offer: 'Free delivery' },
+  { id: 2, name: 'Sree Ananda Bhavan', cuisine: 'South Indian · Vegetarian', rating: '4.5', reviews: '8.2K+', time: '20–25 min', distance: '1.5 km', price: '₹30', category: 'South Indian', image: 'https://images.unsplash.com/photo-1630383249896-424e482df921?w=700&auto=format&fit=crop&q=85', offer: 'Free delivery' },
   { id: 3, name: 'Pizza Corner', cuisine: 'Pizza · Italian', rating: '4.4', reviews: '2.8K+', time: '30–35 min', distance: '2.1 km', price: '₹50', category: 'Snacks', image: 'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=700&auto=format&fit=crop&q=85', offer: 'Buy 1 Get 1' },
   { id: 4, name: 'China Town', cuisine: 'Chinese · Noodles', rating: '4.3', reviews: '1.9K+', time: '25–30 min', distance: '2.5 km', price: '₹40', category: 'Chinese', image: 'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=700&auto=format&fit=crop&q=85', offer: '15% OFF' },
 ]
