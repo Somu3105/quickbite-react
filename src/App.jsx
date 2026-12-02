@@ -226,11 +226,13 @@ function PaymentScreen({checkout,onBack,onSuccess}) {
  const confirm=()=>{if(method==='upi'&&!/^[\\w.-]+@[\\w.-]+$/.test(upi)){setError('Enter a valid UPI ID.');return}setError('');onSuccess({reference:'QB'+Date.now().toString().slice(-8),total,method})}
  return <main className="payment-screen"><header className="payment-header"><button onClick={onBack}><ArrowLeft/></button><div><h1>Payment</h1><p>Choose your preferred payment method</p></div></header><div className="payment-layout"><section className="payment-options"><div className="secure-payment"><CheckCircle2/><div><b>Safe & secure payments</b><small>Demo checkout · No real charge</small></div></div><h2>Payment methods</h2>{[['upi','UPI','Google Pay, PhonePe, Paytm'],['card','Credit / Debit Card','Visa, Mastercard, RuPay'],['netbanking','Net Banking','All major Indian banks'],['cod','Cash on Delivery','Pay when your order arrives']].map(([id,title,desc])=><button key={id} className={method===id?'payment-method selected':'payment-method'} onClick={()=>{setMethod(id);setError('')}}><span className="method-icon">{id==='upi'?'UPI':id==='card'?'▰':id==='netbanking'?'▥':'₹'}</span><span><b>{title}</b><small>{desc}</small></span><i>{method===id?'●':'○'}</i></button>)}{method==='upi'&&<div className="method-fields"><label>UPI ID</label><input value={upi} onChange={e=>setUpi(e.target.value)} placeholder="yourname@upi"/></div>}{error&&<p className="payment-error">{error}</p>}</section><aside className="payment-total"><h2>Order summary</h2><div><span>Items ({checkout?.count||0})</span><b>₹{checkout?.subtotal||0}</b></div><div><span>Delivery & platform</span><b>₹{(checkout?.delivery||0)+(checkout?.platform||0)}</b></div><div><span>Taxes</span><b>₹{checkout?.taxes||0}</b></div><div className="payment-grand"><span>Total payable</span><b>₹{total}</b></div><button onClick={confirm}>Pay ₹{total} <ArrowRight/></button><p>Demo only · No real payment processed</p></aside></div></main>
 }
-\nfunction OrderSuccessScreen({restaurant,checkout,payment,onHome}) {
+
+function OrderSuccessScreen({restaurant,checkout,payment,onHome}) {
  const steps=[['Order confirmed','Restaurant received your order','Just now',true],['Preparing your food','The kitchen is preparing your meal','5–10 min',true],['Out for delivery','Your delivery partner will pick it up','15–20 min',false],['Delivered','Enjoy your meal!','30–35 min',false]]
  return <main className="success-screen"><div className="success-top"><Brand compact/><button onClick={onHome}>Close ✕</button></div><section className="success-hero"><div className="success-check"><CheckCircle2 size={42}/></div><span className="success-kicker">ORDER PLACED SUCCESSFULLY</span><h1>Your food is on<br/>the way!</h1><p>Thank you for ordering with QuickBite.</p></section><section className="success-content"><div className="success-order-card"><div><small>ORDER ID</small><b>#{payment?.reference||'QB82461935'}</b></div><div><small>ESTIMATED DELIVERY</small><b>30–35 minutes</b></div><div><small>AMOUNT</small><b>₹{checkout?.grandTotal||0}</b></div></div><div className="tracking-card"><div className="tracking-heading"><div><h2>Order tracking</h2><p>{restaurant?.name||'Aasife Biryani'} · Chennai</p></div><span className="live-pill">● LIVE</span></div><div className="tracking-map"><div className="map-road road-one"/><div className="map-road road-two"/><span className="map-pin restaurant-pin">🍴</span><span className="map-pin home-pin">⌂</span><span className="map-rider">🛵</span><small>YOUR DELIVERY ROUTE</small></div><div className="tracking-steps">{steps.map((step,i)=><div className={step[3]?'tracking-step done':'tracking-step'} key={step[0]}><span className="tracking-marker">{step[3]?'✓':i+1}</span><div className="tracking-step-copy"><b>{step[0]}</b><small>{step[1]}</small></div><span>{step[2]}</span></div>)}</div></div><div className="delivery-person"><span className="delivery-avatar">🛵</span><div><b>Delivery partner</b><small>Partner details will appear once assigned</small></div></div><button className="success-home-button" onClick={onHome}>Continue shopping <ArrowRight size={17}/></button></section></main>
 }
-\n
+
+
 function ProfileScreen({onBack,onLogout,orders}) {
  const [tab,setTab]=useState('orders')
  const pastOrders=orders||[
@@ -246,10 +248,13 @@ function ProfileScreen({onBack,onLogout,orders}) {
  <section className="profile-links"><button><MapPin/> Saved addresses <span>›</span></button><button><Heart/> Favourite restaurants <span>›</span></button><button><Bell/> Notifications <span>›</span></button><button><Wallet/> Payment methods <span>›</span></button><button><Utensils/> Help & support <span>›</span></button></section>
  </main>
 }
-\nexport default function App() {
+
+export default function App() {
   const [screen, setScreen] = useState('splash')
   const [selectedRestaurant, setSelectedRestaurant] = useState(restaurants[0])
-  const [cartData, setCartData] = useState(null)\n  const [checkoutData, setCheckoutData] = useState(null)\n  const [paymentResult, setPaymentResult] = useState(null)
+  const [cartData, setCartData] = useState(null)
+  const [checkoutData, setCheckoutData] = useState(null)
+  const [paymentResult, setPaymentResult] = useState(null)
   useEffect(() => { document.title = 'QuickBite — Food Delivered Fast' }, [])
   return <div className="app-shell">
     {screen === 'splash' && <SplashScreen onContinue={() => setScreen('login')} />}
@@ -257,6 +262,8 @@ function ProfileScreen({onBack,onLogout,orders}) {
     {screen === 'home' && <HomeScreen onLogout={() => setScreen('login')} onProfile={() => setScreen('profile')} onSelectRestaurant={r => { setSelectedRestaurant(r); setScreen('menu') }} />}
     {screen === 'menu' && <RestaurantMenuScreen restaurant={selectedRestaurant} onBack={() => setScreen('home')} onViewCart={data => { setCartData(data); setScreen('cart') }} />}
     {screen === 'cart' && <CartCheckoutScreen restaurant={selectedRestaurant} cartData={cartData} onBack={() => setScreen('menu')} onContinue={data => { setCheckoutData(data); setScreen('payment') }} />}
-    {screen === 'payment' && <PaymentScreen checkout={checkoutData} onBack={() => setScreen('cart')} onSuccess={result => { setPaymentResult(result); setScreen('success') }} />}\n    {screen === 'success' && <OrderSuccessScreen restaurant={selectedRestaurant} checkout={checkoutData} payment={paymentResult} onHome={() => setScreen('home')} />}\n    {screen === 'profile' && <ProfileScreen onBack={() => setScreen('home')} onLogout={() => setScreen('login')} />}
+    {screen === 'payment' && <PaymentScreen checkout={checkoutData} onBack={() => setScreen('cart')} onSuccess={result => { setPaymentResult(result); setScreen('success') }} />}
+    {screen === 'success' && <OrderSuccessScreen restaurant={selectedRestaurant} checkout={checkoutData} payment={paymentResult} onHome={() => setScreen('home')} />}
+    {screen === 'profile' && <ProfileScreen onBack={() => setScreen('home')} onLogout={() => setScreen('login')} />}
   </div>
 }
